@@ -1,0 +1,1157 @@
+
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: Respirasi Seluler</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #e8f4fd;
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            white-space: pre-line;
+            font-weight: 500;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            color: var(--text);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: #f0f7fc;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: #f8d7da;
+            border-color: var(--danger);
+            color: #721c24;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #eef7ff;
+            border-left: 4px solid var(--accent);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .explanation.visible {
+            display: block;
+        }
+
+        .explanation h4 {
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .result-card {
+            display: none;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-card.visible {
+            display: block;
+        }
+
+        .result-card h2 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 15px 0;
+        }
+
+        .restart-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .restart-btn:hover {
+            background: #2980b9;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .question-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Kuis Interaktif: Respirasi Seluler</h1>
+        <p>Glikolisis, Dekarboksilasi Oksidatif, & Siklus Krebs</p>
+    </header>
+
+    <div class="score-board">
+        <span>Soal Terjawab: <span id="answered-count">0</span> / 15</span>
+        <span>Skor: <span id="current-score">0</span></span>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div id="result-card" class="result-card">
+        <h2>Kuis Selesai!</h2>
+        <p>Skor Akhir Anda:</p>
+        <div class="score-display"><span id="final-score">0</span> / 100</div>
+        <p id="feedback-text" style="margin-bottom: 20px;"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+  {
+    "id": 1,
+    "question": "Seorang siswa mengamati proses respirasi sel pada sel otot. Ketika aktivitas fisik meningkat sangat tinggi, suplai oksigen ke sel tidak mampu memenuhi kebutuhan energi. Dalam kondisi tersebut, glikolisis tetap dapat berlangsung dan menghasilkan piruvat.\n\nPerhatikan pernyataan berikut:\n1. Glukosa diubah menjadi dua molekul piruvat.\n2. Terjadi penggunaan ATP pada tahap awal.\n3. Terjadi pembentukan NADH.\n4. Hasil bersih ATP dari satu molekul glukosa adalah 4 ATP.\n5. Glikolisis berlangsung di matriks mitokondria.\n\nPernyataan yang benar adalah ....",
+    "options": [
+      {"label": "A", "text": "1, 2, dan 3", "correct": true},
+      {"label": "B", "text": "1, 3, dan 4", "correct": false},
+      {"label": "C", "text": "2, 4, dan 5", "correct": false},
+      {"label": "D", "text": "1, 2, 3, dan 4", "correct": false},
+      {"label": "E", "text": "2, 3, 4, dan 5", "correct": false}
+    ],
+    "explanation": "Glikolisis berlangsung di sitoplasma (bukan matriks mitokondria). Dari satu glukosa dihasilkan 2 piruvat, 2 NADH, dan 4 ATP bruto tetapi hanya 2 ATP bersih, karena 2 ATP digunakan pada tahap awal."
+  },
+  {
+    "id": 2,
+    "question": "Dalam suatu percobaan, sel diberikan senyawa yang menghambat enzim fosfofruktokinase (PFK). Enzim tersebut berperan dalam salah satu tahap penting glikolisis.\n\nDampak paling mungkin terjadi adalah ....",
+    "options": [
+      {"label": "A", "text": "Produksi piruvat meningkat karena glukosa lebih cepat dipecah", "correct": false},
+      {"label": "B", "text": "Glikolisis terhambat sehingga pembentukan piruvat menurun", "correct": true},
+      {"label": "C", "text": "Siklus Krebs berlangsung lebih cepat karena ATP meningkat", "correct": false},
+      {"label": "D", "text": "NADH tidak dapat dioksidasi di rantai transpor elektron", "correct": false},
+      {"label": "E", "text": "Asetil-KoA terbentuk lebih banyak dari glukosa", "correct": false}
+    ],
+    "explanation": "PFK mengkatalisis perubahan fruktosa-6-fosfat menjadi fruktosa-1,6-bifosfat. Penghambatan PFK akan menghambat aliran glikolisis sehingga pembentukan piruvat berkurang."
+  },
+  {
+    "id": 3,
+    "question": "Dalam kondisi tertentu, suatu sel mengalami kekurangan oksigen. Namun, sel tersebut tetap membutuhkan ATP untuk mempertahankan aktivitasnya. Sel kemudian mengubah piruvat menjadi laktat.\n\nHubungan proses tersebut dengan glikolisis yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Laktat menghasilkan ATP secara langsung dalam jumlah besar", "correct": false},
+      {"label": "B", "text": "Pembentukan laktat memungkinkan NAD⁺ tersedia kembali sehingga glikolisis dapat berlanjut", "correct": true},
+      {"label": "C", "text": "Pembentukan laktat menghasilkan oksigen yang diperlukan glikolisis", "correct": false},
+      {"label": "D", "text": "Laktat diubah menjadi asetil-KoA di sitoplasma", "correct": false},
+      {"label": "E", "text": "Pembentukan laktat meningkatkan jumlah ATP yang dihasilkan glikolisis", "correct": false}
+    ],
+    "explanation": "Dalam kondisi anaerob, piruvat direduksi menjadi laktat. Proses ini meregenerasi NAD⁺ dari NADH, sehingga glikolisis dapat terus berlangsung dan menghasilkan ATP."
+  },
+  {
+    "id": 4,
+    "question": "Setelah glikolisis, dua molekul piruvat masuk ke dalam mitokondria. Sebelum memasuki siklus Krebs, piruvat mengalami dekarboksilasi oksidatif.\n\nJika tersedia 2 molekul piruvat, hasil total proses tersebut adalah ....",
+    "options": [
+      {"label": "A", "text": "2 asetil-KoA, 2 CO₂, dan 2 NADH", "correct": true},
+      {"label": "B", "text": "2 asetil-KoA, 4 CO₂, dan 2 NADH", "correct": false},
+      {"label": "C", "text": "2 asetil-KoA, 2 CO₂, 4 NADH", "correct": false},
+      {"label": "D", "text": "1 asetil-KoA, 2 CO₂, dan 2 NADH", "correct": false},
+      {"label": "E", "text": "2 asetil-KoA, 2 CO₂, dan 2 ATP", "correct": false}
+    ],
+    "explanation": "Setiap 1 piruvat menghasilkan 1 asetil-KoA, 1 CO₂, dan 1 NADH. Karena terdapat 2 piruvat, maka dihasilkan 2 asetil-KoA, 2 CO₂, dan 2 NADH."
+  },
+  {
+    "id": 5,
+    "question": "Suatu senyawa diketahui menghambat kompleks piruvat dehidrogenase. Jika sel masih dapat melakukan glikolisis, perubahan yang paling mungkin terjadi adalah ....",
+    "options": [
+      {"label": "A", "text": "Asetil-KoA meningkat karena piruvat lebih banyak dikonversi", "correct": false},
+      {"label": "B", "text": "Piruvat meningkat karena konversinya menjadi asetil-KoA terhambat", "correct": true},
+      {"label": "C", "text": "CO₂ meningkat karena dekarboksilasi berlangsung lebih cepat", "correct": false},
+      {"label": "D", "text": "NADH meningkat karena piruvat lebih banyak masuk siklus Krebs", "correct": false},
+      {"label": "E", "text": "ATP siklus Krebs meningkat karena asetil-KoA bertambah", "correct": false}
+    ],
+    "explanation": "Kompleks piruvat dehidrogenase mengubah piruvat menjadi asetil-KoA. Jika dihambat, piruvat akan terakumulasi, sedangkan pembentukan asetil-KoA dari piruvat menurun."
+  },
+  {
+    "id": 6,
+    "question": "Perhatikan data berikut mengenai hasil dari satu putaran siklus Krebs:\n- 1 ATP/GTP\n- 3 NADH\n- 1 FADH₂\n- 2 CO₂\n\nJika satu molekul glukosa menghasilkan dua molekul asetil-KoA, maka hasil siklus Krebs dari satu molekul glukosa adalah ....",
+    "options": [
+      {"label": "A", "text": "1 ATP, 3 NADH, 1 FADH₂, 2 CO₂", "correct": false},
+      {"label": "B", "text": "2 ATP, 6 NADH, 2 FADH₂, 4 CO₂", "correct": true},
+      {"label": "C", "text": "4 ATP, 6 NADH, 2 FADH₂, 4 CO₂", "correct": false},
+      {"label": "D", "text": "2 ATP, 3 NADH, 2 FADH₂, 4 CO₂", "correct": false},
+      {"label": "E", "text": "4 ATP, 12 NADH, 4 FADH₂, 2 CO₂", "correct": false}
+    ],
+    "explanation": "Satu glukosa menghasilkan 2 asetil-KoA sehingga siklus Krebs berlangsung dua putaran. Hasilnya: 2 ATP/GTP, 6 NADH, 2 FADH₂, dan 4 CO₂."
+  },
+  {
+    "id": 7,
+    "question": "Seorang peneliti memberikan senyawa yang menghambat enzim suksinat dehidrogenase. Enzim tersebut berperan dalam perubahan suksinat menjadi fumarat.\n\nPrediksi yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Fumarat meningkat dan FADH₂ menurun", "correct": false},
+      {"label": "B", "text": "Suksinat meningkat dan pembentukan FADH₂ terganggu", "correct": true},
+      {"label": "C", "text": "Asetil-KoA meningkat dan CO₂ meningkat", "correct": false},
+      {"label": "D", "text": "NADH meningkat karena semua tahap siklus Krebs dipercepat", "correct": false},
+      {"label": "E", "text": "ATP meningkat karena elektron langsung masuk ke kompleks I", "correct": false}
+    ],
+    "explanation": "Suksinat dehidrogenase mengubah suksinat → fumarat dan menghasilkan FADH₂. Jika enzim dihambat, suksinat cenderung terakumulasi dan pembentukan FADH₂ berkurang."
+  },
+  {
+    "id": 8,
+    "question": "Perhatikan alur respirasi aerob berikut:\nGlukosa → Piruvat → Asetil-KoA → Siklus Krebs\n\nJika suatu sel mengalami gangguan pada proses dekarboksilasi oksidatif, kondisi yang paling mungkin ditemukan adalah ....",
+    "options": [
+      {"label": "A", "text": "Piruvat menurun, asetil-KoA meningkat", "correct": false},
+      {"label": "B", "text": "Piruvat meningkat, asetil-KoA menurun", "correct": true},
+      {"label": "C", "text": "Piruvat dan asetil-KoA sama-sama meningkat", "correct": false},
+      {"label": "D", "text": "Piruvat menurun, CO₂ meningkat", "correct": false},
+      {"label": "E", "text": "Asetil-KoA meningkat, NADH menurun", "correct": false}
+    ],
+    "explanation": "Dekarboksilasi oksidatif merupakan penghubung antara glikolisis dan siklus Krebs. Jika proses ini terganggu, piruvat tidak efektif diubah menjadi asetil-KoA, sehingga piruvat meningkat dan asetil-KoA menurun."
+  },
+  {
+    "id": 9,
+    "question": "Dua sel diberi jumlah glukosa yang sama.\n- Sel X: memiliki mitokondria normal.\n- Sel Y: mengalami kerusakan berat pada mitokondria, tetapi glikolisis tetap berlangsung.\n\nPerbandingan yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Sel Y menghasilkan lebih banyak ATP karena glikolisis meningkat", "correct": false},
+      {"label": "B", "text": "Sel X hanya melakukan glikolisis, sedangkan Sel Y melakukan respirasi aerob", "correct": false},
+      {"label": "C", "text": "Sel X dapat melanjutkan oksidasi piruvat dan siklus Krebs, sedangkan Sel Y sangat terbatas dalam proses tersebut", "correct": true},
+      {"label": "D", "text": "Sel Y menghasilkan lebih banyak NADH karena siklus Krebs berlangsung di sitoplasma", "correct": false},
+      {"label": "E", "text": "Sel X tidak dapat menghasilkan piruvat karena membutuhkan mitokondria", "correct": false}
+    ],
+    "explanation": "Glikolisis berlangsung di sitoplasma sehingga masih dapat berlangsung pada Sel Y. Namun, dekarboksilasi oksidatif dan siklus Krebs berlangsung di mitokondria, sehingga kedua proses tersebut terganggu pada Sel Y."
+  },
+  {
+    "id": 10,
+    "question": "Suatu sel mengalami kekurangan oksigen. Analisis menunjukkan bahwa:\n1. Glikolisis masih berlangsung.\n2. Piruvat terbentuk.\n3. Aktivitas siklus Krebs menurun.\n4. NADH menumpuk.\n5. NAD⁺ berkurang.\n\nBerdasarkan kondisi tersebut, penyebab paling logis adalah ....",
+    "options": [
+      {"label": "A", "text": "Oksigen diperlukan langsung sebagai substrat glikolisis", "correct": false},
+      {"label": "B", "text": "Oksigen diperlukan agar piruvat dapat terbentuk", "correct": false},
+      {"label": "C", "text": "Oksigen berperan sebagai akseptor elektron terakhir sehingga memungkinkan NADH dioksidasi kembali menjadi NAD⁺", "correct": true},
+      {"label": "D", "text": "Oksigen merupakan bahan utama pembentukan asetil-KoA", "correct": false},
+      {"label": "E", "text": "Oksigen diperlukan langsung dalam setiap reaksi siklus Krebs", "correct": false}
+    ],
+    "explanation": "Oksigen berfungsi sebagai akseptor elektron terakhir pada rantai transpor elektron. Jika oksigen kurang, oksidasi NADH terganggu sehingga NADH menumpuk dan NAD⁺ berkurang."
+  },
+  {
+    "id": 11,
+    "question": "Hasil pengukuran metabolit dalam suatu sel ditunjukkan berikut:\n- Kondisi Normal: Piruvat (sedang), Asetil-KoA (sedang), NADH (sedang)\n- Perlakuan X: Piruvat (tinggi), Asetil-KoA (rendah), NADH (rendah)\n- Perlakuan Y: Piruvat (rendah), Asetil-KoA (tinggi), NADH (tinggi)\n\nBerdasarkan data tersebut, perlakuan X kemungkinan besar menghambat ....",
+    "options": [
+      {"label": "A", "text": "Fosfofruktokinase", "correct": false},
+      {"label": "B", "text": "Heksokinase", "correct": false},
+      {"label": "C", "text": "Piruvat dehidrogenase", "correct": true},
+      {"label": "D", "text": "Suksinat dehidrogenase", "correct": false},
+      {"label": "E", "text": "ATP sintase", "correct": false}
+    ],
+    "explanation": "Pada perlakuan X, piruvat tinggi tetapi asetil-KoA rendah. Ini menunjukkan piruvat tidak efektif dikonversi menjadi asetil-KoA. Enzim yang bertanggung jawab adalah piruvat dehidrogenase."
+  },
+  {
+    "id": 12,
+    "question": "Seorang siswa menyatakan:\n\"Jika siklus Krebs dihentikan, glikolisis juga pasti berhenti karena kedua proses tersebut berlangsung di tempat yang sama.\"\n\nGuru meminta siswa mengevaluasi pernyataan tersebut. Penilaian yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Benar, karena glikolisis berlangsung di matriks mitokondria", "correct": false},
+      {"label": "B", "text": "Benar, karena semua tahap respirasi berlangsung di mitokondria", "correct": false},
+      {"label": "C", "text": "Salah, karena glikolisis berlangsung di sitoplasma sedangkan siklus Krebs berlangsung di matriks mitokondria", "correct": true},
+      {"label": "D", "text": "Salah, karena siklus Krebs berlangsung di sitoplasma sedangkan glikolisis berlangsung di membran dalam mitokondria", "correct": false},
+      {"label": "E", "text": "Benar, karena piruvat hanya terbentuk setelah siklus Krebs", "correct": false}
+    ],
+    "explanation": "Glikolisis berlangsung di sitoplasma, sedangkan siklus Krebs berlangsung di matriks mitokondria. Oleh karena itu, penghentian siklus Krebs tidak secara langsung menghentikan lokasi reaksi glikolisis."
+  },
+  {
+    "id": 13,
+    "question": "Jika dihitung mulai dari satu molekul glukosa, berapakah jumlah total NADH yang dihasilkan pada glikolisis, dekarboksilasi oksidatif, dan siklus Krebs?",
+    "options": [
+      {"label": "A", "text": "6 NADH", "correct": false},
+      {"label": "B", "text": "8 NADH", "correct": false},
+      {"label": "C", "text": "10 NADH", "correct": true},
+      {"label": "D", "text": "12 NADH", "correct": false},
+      {"label": "E", "text": "14 NADH", "correct": false}
+    ],
+    "explanation": "Glikolisis (2 NADH) + Dekarboksilasi Oksidatif (2 NADH) + Siklus Krebs (6 NADH) = Total 10 NADH."
+  },
+  {
+    "id": 14,
+    "question": "Seorang peneliti menemukan bahwa suatu zat menyebabkan penurunan produksi ATP, tetapi jumlah NADH dan FADH₂ yang dihasilkan dari glikolisis dan siklus Krebs relatif normal.\n\nBerdasarkan informasi tersebut, lokasi gangguan yang paling mungkin adalah ....",
+    "options": [
+      {"label": "A", "text": "Glikolisis", "correct": false},
+      {"label": "B", "text": "Dekarboksilasi oksidatif", "correct": false},
+      {"label": "C", "text": "Siklus Krebs", "correct": false},
+      {"label": "D", "text": "Rantai transpor elektron/fosforilasi oksidatif", "correct": true},
+      {"label": "E", "text": "Pembentukan piruvat", "correct": false}
+    ],
+    "explanation": "Jika NADH dan FADH₂ masih terbentuk normal tetapi ATP turun, kemungkinan gangguan terjadi setelah pembentukan NADH/FADH₂, yaitu pada rantai transpor elektron atau fosforilasi oksidatif."
+  },
+  {
+    "id": 15,
+    "question": "Dalam suatu eksperimen, dua senyawa diberikan pada sel yang melakukan respirasi aerob.\n- Senyawa P menyebabkan piruvat menumpuk dan asetil-KoA menurun.\n- Senyawa Q menyebabkan suksinat menumpuk dan fumarat menurun.\n\nKesimpulan yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "P menghambat glikolisis, sedangkan Q menghambat piruvat dehidrogenase", "correct": false},
+      {"label": "B", "text": "P menghambat piruvat dehidrogenase, sedangkan Q menghambat suksinat dehidrogenase", "correct": true},
+      {"label": "C", "text": "P menghambat siklus Krebs, sedangkan Q menghambat glikolisis", "correct": false},
+      {"label": "D", "text": "P menghambat suksinat dehidrogenase, sedangkan Q menghambat piruvat dehidrogenase", "correct": false},
+      {"label": "E", "text": "P dan Q sama-sama menghambat glikolisis", "correct": false}
+    ],
+    "explanation": "Senyawa P: piruvat ↑ dan asetil-KoA ↓ → gangguan piruvat dehidrogenase.\nSenyawa Q: suksinat ↑ dan fumarat ↓ → gangguan suksinat dehidrogenase."
+  }
+];
+
+let answeredCount = 0;
+let correctCount = 0;
+
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    quizData.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-${index}`;
+
+        let optionsHTML = '';
+        q.options.forEach((opt, optIndex) => {
+            optionsHTML += `
+                <button class="option-btn" onclick="checkAnswer(${index}, ${optIndex})">
+                    <strong>${opt.label}.</strong> <span>${opt.text}</span>
+                </button>
+            `;
+        });
+
+        card.innerHTML = `
+            <div class="question-number">Soal ${q.id}</div>
+            <div class="question-text">${q.question}</div>
+            <div class="options-list" id="options-${index}">
+                ${optionsHTML}
+            </div>
+            <div class="explanation" id="exp-${index}">
+                <h4>Pembahasan:</h4>
+                <p>${q.explanation}</p>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function checkAnswer(qIndex, optIndex) {
+    const optionsContainer = document.getElementById(`options-${qIndex}`);
+    const buttons = optionsContainer.getElementsByTagName('button');
+    const selectedOption = quizData[qIndex].options[optIndex];
+    const explanationDiv = document.getElementById(`exp-${qIndex}`);
+
+    for (let btn of buttons) {
+        btn.disabled = true;
+    }
+
+    if (selectedOption.correct) {
+        buttons[optIndex].classList.add('correct');
+        correctCount++;
+    } else {
+        buttons[optIndex].classList.add('incorrect');
+        quizData[qIndex].options.forEach((opt, idx) => {
+            if (opt.correct) {
+                buttons[idx].classList.add('correct');
+            }
+        });
+    }
+
+    explanationDiv.classList.add('visible');
+    answeredCount++;
+    document.getElementById('answered-count').innerText = answeredCount;
+    document.getElementById('current-score').innerText = Math.round((correctCount / quizData.length) * 100);
+
+    if (answeredCount === quizData.length) {
+        showResults();
+    }
+}
+
+function showResults() {
+    const finalScore = Math.round((correctCount / quizData.length) * 100);
+    document.getElementById('final-score').innerText = finalScore;
+    const resultCard = document.getElementById('result-card');
+    const feedback = document.getElementById('feedback-text');
+
+    if (finalScore >= 80) {
+        feedback.innerText = "Luar biasa! Pemahaman Anda tentang Respirasi Seluler sangat baik.";
+    } else if (finalScore >= 60) {
+        feedback.innerText = "Bagus! Anda sudah cukup memahami materi ini, tingkatkan lagi latihannya.";
+    } else {
+        feedback.innerText = "Tetap semangat! Pelajari kembali pembahasan di atas untuk memperdalam pemahaman.";
+    }
+
+    resultCard.classList.add('visible');
+    resultCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartQuiz() {
+    answeredCount = 0;
+    correctCount = 0;
+    document.getElementById('answered-count').innerText = '0';
+    document.getElementById('current-score').innerText = '0';
+    document.getElementById('result-card').classList.remove('visible');
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
+Fitur Kuis HTML:
+Feedback Langsung: Saat pengguna memilih jawaban, pilihan yang benar akan berwarna hijau dan pilihan yang salah akan berwarna merah.
+
+Pembahasan Otomatis: Penjelasan/pembahasan soal muncul langsung setelah pertanyaan dijawab.
+
+Papan Skor Real-time: Menampilkan jumlah soal yang dijawab dan skor langsung berhitung.
+
+Hasil Akhir & Tombol Ulangi: Menampilkan skor akhir dalam skala 0-100 disertai feedback motivasi dan opsi untuk mengulang kuis.
+
+Responsif: Tampilan rapi dan nyaman dibuka dari laptop maupun smartphone.
+
+
+
+
+Gemini adalah AI dan dapat melakukan kesalahan.
+
+Kuis Interaktif: Respirasi Seluler (Glikolisis, Dekarboksilasi Oksidatif, & Siklus Krebs)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+1/15
+0
+0
+Pertanyaan 1
+Seorang siswa mengamati proses respirasi sel pada sel otot. Ketika aktivitas fisik meningkat sangat tinggi, suplai oksigen ke sel tidak mampu memenuhi kebutuhan energi. Dalam kondisi tersebut, glikolisis tetap dapat berlangsung dan menghasilkan piruvat.
+
+Perhatikan pernyataan berikut:
+
+Glukosa diubah menjadi dua molekul piruvat.
+
+Terjadi penggunaan ATP pada tahap awal.
+
+Terjadi pembentukan NADH.
+
+Hasil bersih ATP dari satu molekul glukosa adalah 4 ATP.
+
+Glikolisis berlangsung di matriks mitokondria.
+
+Pernyataan yang benar adalah ....
+
+
+A.
+2, 3, 4, dan 5
+
+B.
+2, 4, dan 5
+
+C.
+1, 2, dan 3
+
+D.
+1, 2, 3, dan 4
+
+E.
+1, 3, dan 4
+Menganalisis
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: Respirasi Seluler</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #e8f4fd;
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            white-space: pre-line;
+            font-weight: 500;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            color: var(--text);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: #f0f7fc;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: #f8d7da;
+            border-color: var(--danger);
+            color: #721c24;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #eef7ff;
+            border-left: 4px solid var(--accent);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .explanation.visible {
+            display: block;
+        }
+
+        .explanation h4 {
+            color: var(--accent);
+            margin-bottom: 5px;
+
+        }
+
+        .result-card {
+            display: none;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-card.visible {
+            display: block;
+        }
+
+        .result-card h2 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 15px 0;
+        }
+
+        .restart-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .restart-btn:hover {
+            background: #2980b9;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            header { padding: 200px 15px; }
+            .question-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Kuis Interaktif: Respirasi Seluler</h1>
+        <p>Glikolisis, Dekarboksilasi Oksidatif, & Siklus Krebs</p>
+    </header>
+
+    <div class="score-board">
+        <span>Soal Terjawab: <span id="answered-count">0</span> / 15</span>
+        <span>Skor: <span id="current-score">0</span></span>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div id="result-card" class="result-card">
+        <h2>Kuis Selesai!</h2>
+        <p>Skor Akhir Anda:</p>
+        <div class="score-display"><span id="final-score">0</span> / 100</div>
+        <p id="feedback-text" style="margin-bottom: 20px;"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+  {
+    "id": 1,
+    "question": "Seorang siswa mengamati proses respirasi sel pada sel otot. Ketika aktivitas fisik meningkat sangat tinggi, suplai oksigen ke sel tidak mampu memenuhi kebutuhan energi. Dalam kondisi tersebut, glikolisis tetap dapat berlangsung dan menghasilkan piruvat.
+
+Perhatikan pernyataan berikut:
+1. Glukosa diubah menjadi dua molekul piruvat.
+2. Terjadi penggunaan ATP pada tahap awal.
+3. Terjadi pembentukan NADH.
+4. Hasil bersih ATP dari satu molekul glukosa adalah 4 ATP.
+5. Glikolisis berlangsung di matriks mitokondria.
+
+Pernyataan yang benar adalah ....",
+    "options": [
+      {"label": "A", "text": "1, 2, dan 3", "correct": true},
+      {"label": "B", "text": "1, 3, dan 4", "correct": false},
+      {"label": "C", "text": "2, 4, dan 5", "correct": false},
+      {"label": "D", "text": "1, 2, 3, dan 4", "correct": false},
+      {"label": "E", "text": "2, 3, 4, dan 5", "correct": false}
+    ],
+    "explanation": "Glikolisis berlangsung di sitoplasma (bukan matriks mitokondria). Dari satu glukosa dihasilkan 2 piruvat, 2 NADH, dan 4 ATP bruto tetapi hanya 2 ATP bersih, karena 2 ATP digunakan pada tahap awal."
+  },
+  {
+    "id": 2,
+    "question": "Dalam suatu percobaan, sel diberikan senyawa yang menghambat enzim fosfofruktokinase (PFK). Enzim tersebut berperan dalam salah satu tahap penting glikolisis.
+
+Dampak paling mungkin terjadi adalah ....",
+    "options": [
+      {"label": "A", "text": "Produksi piruvat meningkat karena glukosa lebih cepat dipecah", "correct": false},
+      {"label": "B", "text": "Glikolisis terhambat sehingga pembentukan piruvat menurun", "correct": true},
+      {"label": "C", "text": "Siklus Krebs berlangsung lebih cepat karena ATP meningkat", "correct": false},
+      {"label": "D", "text": "NADH tidak dapat dioksidasi di rantai transpor elektron", "correct": false},
+      {"label": "E", "text": "Asetil-KoA terbentuk lebih banyak dari glukosa", "correct": false}
+    ],
+    "explanation": "PFK mengkatalisis perubahan fruktosa-6-fosfat menjadi fruktosa-1,6-bifosfat. Penghambatan PFK akan menghambat aliran glikolisis sehingga pembentukan piruvat berkurang."
+  },
+  {
+    "id": 3,
+    "question": "Dalam kondisi tertentu, suatu sel mengalami kekurangan oksigen. Namun, sel tersebut tetap membutuhkan ATP untuk mempertahankan aktivitasnya. Sel kemudian mengubah piruvat menjadi laktat.
+
+Hubungan proses tersebut dengan glikolisis yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Laktat menghasilkan ATP secara langsung dalam jumlah besar", "correct": false},
+      {"label": "B", "text": "Pembentukan laktat memungkinkan NAD⁺ tersedia kembali sehingga glikolisis dapat berlanjut", "correct": true},
+      {"label": "C", "text": "Pembentukan laktat menghasilkan oksigen yang diperlukan glikolisis", "correct": false},
+      {"label": "D", "text": "Laktat diubah menjadi asetil-KoA di sitoplasma", "correct": false},
+      {"label": "E", "text": "Pembentukan laktat meningkatkan jumlah ATP yang dihasilkan glikolisis", "correct": false}
+    ],
+    "explanation": "Dalam kondisi anaerob, piruvat direduksi menjadi laktat. Proses ini meregenerasi NAD⁺ dari NADH, sehingga glikolisis dapat terus berlangsung dan menghasilkan ATP."
+  },
+  {
+    "id": 4,
+    "question": "Setelah glikolisis, dua molekul piruvat masuk ke dalam mitokondria. Sebelum memasuki siklus Krebs, piruvat mengalami dekarboksilasi oksidatif.
+
+Jika tersedia 2 molekul piruvat, hasil total proses tersebut adalah ....",
+    "options": [
+      {"label": "A", "text": "2 asetil-KoA, 2 CO₂, dan 2 NADH", "correct": true},
+      {"label": "B", "text": "2 asetil-KoA, 4 CO₂, dan 2 NADH", "correct": false},
+      {"label": "C", "text": "2 asetil-KoA, 2 CO₂, 4 NADH", "correct": false},
+      {"label": "D", "text": "1 asetil-KoA, 2 CO₂, dan 2 NADH", "correct": false},
+      {"label": "E", "text": "2 asetil-KoA, 2 CO₂, dan 2 ATP", "correct": false}
+    ],
+    "explanation": "Setiap 1 piruvat menghasilkan 1 asetil-KoA, 1 CO₂, dan 1 NADH. Karena terdapat 2 piruvat, maka dihasilkan 2 asetil-KoA, 2 CO₂, dan 2 NADH."
+  },
+  {
+    "id": 5,
+    "question": "Suatu senyawa diketahui menghambat kompleks piruvat dehidrogenase. Jika sel masih dapat melakukan glikolisis, perubahan yang paling mungkin terjadi adalah ....",
+    "options": [
+      {"label": "A", "text": "Asetil-KoA meningkat karena piruvat lebih banyak dikonversi", "correct": false},
+      {"label": "B", "text": "Piruvat meningkat karena konversinya menjadi asetil-KoA terhambat", "correct": true},
+      {"label": "C", "text": "CO₂ meningkat karena dekarboksilasi berlangsung lebih cepat", "correct": false},
+      {"label": "D", "text": "NADH meningkat karena piruvat lebih banyak masuk siklus Krebs", "correct": false},
+      {"label": "E", "text": "ATP siklus Krebs meningkat karena asetil-KoA bertambah", "correct": false}
+    ],
+    "explanation": "Kompleks piruvat dehidrogenase mengubah piruvat menjadi asetil-KoA. Jika dihambat, piruvat akan terakumulasi, sedangkan pembentukan asetil-KoA dari piruvat menurun."
+  },
+  {
+    "id": 6,
+    "question": "Perhatikan data berikut mengenai hasil dari satu putaran siklus Krebs:
+- 1 ATP/GTP
+- 3 NADH
+- 1 FADH₂
+- 2 CO₂
+
+Jika satu molekul glukosa menghasilkan dua molekul asetil-KoA, maka hasil siklus Krebs dari satu molekul glukosa adalah ....",
+    "options": [
+      {"label": "A", "text": "1 ATP, 3 NADH, 1 FADH₂, 2 CO₂", "correct": false},
+      {"label": "B", "text": "2 ATP, 6 NADH, 2 FADH₂, 4 CO₂", "correct": true},
+      {"label": "C", "text": "4 ATP, 6 NADH, 2 FADH₂, 4 CO₂", "correct": false},
+      {"label": "D", "text": "2 ATP, 3 NADH, 2 FADH₂, 4 CO₂", "correct": false},
+      {"label": "E", "text": "4 ATP, 12 NADH, 4 FADH₂, 2 CO₂", "correct": false}
+    ],
+    "explanation": "Satu glukosa menghasilkan 2 asetil-KoA sehingga siklus Krebs berlangsung dua putaran. Hasilnya: 2 ATP/GTP, 6 NADH, 2 FADH₂, dan 4 CO₂."
+  },
+  {
+    "id": 7,
+    "question": "Seorang peneliti memberikan senyawa yang menghambat enzim suksinat dehidrogenase. Enzim tersebut berperan dalam perubahan suksinat menjadi fumarat.
+
+Prediksi yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Fumarat meningkat dan FADH₂ menurun", "correct": false},
+      {"label": "B", "text": "Suksinat meningkat dan pembentukan FADH₂ terganggu", "correct": true},
+      {"label": "C", "text": "Asetil-KoA meningkat dan CO₂ meningkat", "correct": false},
+      {"label": "D", "text": "NADH meningkat karena semua tahap siklus Krebs dipercepat", "correct": false},
+      {"label": "E", "text": "ATP meningkat karena elektron langsung masuk ke kompleks I", "correct": false}
+    ],
+    "explanation": "Suksinat dehidrogenase mengubah suksinat → fumarat dan menghasilkan FADH₂. Jika enzim dihambat, suksinat cenderung terakumulasi dan pembentukan FADH₂ berkurang."
+  },
+  {
+    "id": 8,
+    "question": "Perhatikan alur respirasi aerob berikut:
+Glukosa → Piruvat → Asetil-KoA → Siklus Krebs
+
+Jika suatu sel mengalami gangguan pada proses dekarboksilasi oksidatif, kondisi yang paling mungkin ditemukan adalah ....",
+    "options": [
+      {"label": "A", "text": "Piruvat menurun, asetil-KoA meningkat", "correct": false},
+      {"label": "B", "text": "Piruvat meningkat, asetil-KoA menurun", "correct": true},
+      {"label": "C", "text": "Piruvat dan asetil-KoA sama-sama meningkat", "correct": false},
+      {"label": "D", "text": "Piruvat menurun, CO₂ meningkat", "correct": false},
+      {"label": "E", "text": "Asetil-KoA meningkat, NADH menurun", "correct": false}
+    ],
+    "explanation": "Dekarboksilasi oksidatif merupakan penghubung antara glikolisis dan siklus Krebs. Jika proses ini terganggu, piruvat tidak efektif diubah menjadi asetil-KoA, sehingga piruvat meningkat dan asetil-KoA menurun."
+  },
+  {
+    "id": 9,
+    "question": "Dua sel diberi jumlah glukosa yang sama.
+- Sel X: memiliki mitokondria normal.
+- Sel Y: mengalami kerusakan berat pada mitokondria, tetapi glikolisis tetap berlangsung.
+
+Perbandingan yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Sel Y menghasilkan lebih banyak ATP karena glikolisis meningkat", "correct": false},
+      {"label": "B", "text": "Sel X hanya melakukan glikolisis, sedangkan Sel Y melakukan respirasi aerob", "correct": false},
+      {"label": "C", "text": "Sel X dapat melanjutkan oksidasi piruvat dan siklus Krebs, sedangkan Sel Y sangat terbatas dalam proses tersebut", "correct": true},
+      {"label": "D", "text": "Sel Y menghasilkan lebih banyak NADH karena siklus Krebs berlangsung di sitoplasma", "correct": false},
+      {"label": "E", "text": "Sel X tidak dapat menghasilkan piruvat karena membutuhkan mitokondria", "correct": false}
+    ],
+    "explanation": "Glikolisis berlangsung di sitoplasma sehingga masih dapat berlangsung pada Sel Y. Namun, dekarboksilasi oksidatif dan siklus Krebs berlangsung di mitokondria, sehingga kedua proses tersebut terganggu pada Sel Y."
+  },
+  {
+    "id": 10,
+    "question": "Suatu sel mengalami kekurangan oksigen. Analisis menunjukkan bahwa:
+1. Glikolisis masih berlangsung.
+2. Piruvat terbentuk.
+3. Aktivitas siklus Krebs menurun.
+4. NADH menumpuk.
+5. NAD⁺ berkurang.
+
+Berdasarkan kondisi tersebut, penyebab paling logis adalah ....",
+    "options": [
+      {"label": "A", "text": "Oksigen diperlukan langsung sebagai substrat glikolisis", "correct": false},
+      {"label": "B", "text": "Oksigen diperlukan agar piruvat dapat terbentuk", "correct": false},
+      {"label": "C", "text": "Oksigen berperan sebagai akseptor elektron terakhir sehingga memungkinkan NADH dioksidasi kembali menjadi NAD⁺", "correct": true},
+      {"label": "D", "text": "Oksigen merupakan bahan utama pembentukan asetil-KoA", "correct": false},
+      {"label": "E", "text": "Oksigen diperlukan langsung dalam setiap reaksi siklus Krebs", "correct": false}
+    ],
+    "explanation": "Oksigen berfungsi sebagai akseptor elektron terakhir pada rantai transpor elektron. Jika oksigen kurang, oksidasi NADH terganggu sehingga NADH menumpuk dan NAD⁺ berkurang."
+  },
+  {
+    "id": 11,
+    "question": "Hasil pengukuran metabolit dalam suatu sel ditunjukkan berikut:
+- Kondisi Normal: Piruvat (sedang), Asetil-KoA (sedang), NADH (sedang)
+- Perlakuan X: Piruvat (tinggi), Asetil-KoA (rendah), NADH (rendah)
+- Perlakuan Y: Piruvat (rendah), Asetil-KoA (tinggi), NADH (tinggi)
+
+Berdasarkan data tersebut, perlakuan X kemungkinan besar menghambat ....",
+    "options": [
+      {"label": "A", "text": "Fosfofruktokinase", "correct": false},
+      {"label": "B", "text": "Heksokinase", "correct": false},
+      {"label": "C", "text": "Piruvat dehidrogenase", "correct": true},
+      {"label": "D", "text": "Suksinat dehidrogenase", "correct": false},
+      {"label": "E", "text": "ATP sintase", "correct": false}
+    ],
+    "explanation": "Pada perlakuan X, piruvat tinggi tetapi asetil-KoA rendah. Ini menunjukkan piruvat tidak efektif dikonversi menjadi asetil-KoA. Enzim yang bertanggung jawab adalah piruvat dehidrogenase."
+  },
+  {
+    "id": 12,
+    "question": "Seorang siswa menyatakan:
+"Jika siklus Krebs dihentikan, glikolisis juga pasti berhenti karena kedua proses tersebut berlangsung di tempat yang sama."
+
+Guru meminta siswa mengevaluasi pernyataan tersebut. Penilaian yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "Benar, karena glikolisis berlangsung di matriks mitokondria", "correct": false},
+      {"label": "B", "text": "Benar, karena semua tahap respirasi berlangsung di mitokondria", "correct": false},
+      {"label": "C", "text": "Salah, karena glikolisis berlangsung di sitoplasma sedangkan siklus Krebs berlangsung di matriks mitokondria", "correct": true},
+      {"label": "D", "text": "Salah, karena siklus Krebs berlangsung di sitoplasma sedangkan glikolisis berlangsung di membran dalam mitokondria", "correct": false},
+      {"label": "E", "text": "Benar, karena piruvat hanya terbentuk setelah siklus Krebs", "correct": false}
+    ],
+    "explanation": "Glikolisis berlangsung di sitoplasma, sedangkan siklus Krebs berlangsung di matriks mitokondria. Oleh karena itu, penghentian siklus Krebs tidak secara langsung menghentikan lokasi reaksi glikolisis."
+  },
+  {
+    "id": 13,
+    "question": "Jika dihitung mulai dari satu molekul glukosa, berapakah jumlah total NADH yang dihasilkan pada glikolisis, dekarboksilasi oksidatif, dan siklus Krebs?",
+    "options": [
+      {"label": "A", "text": "6 NADH", "correct": false},
+      {"label": "B", "text": "8 NADH", "correct": false},
+      {"label": "C", "text": "10 NADH", "correct": true},
+      {"label": "D", "text": "12 NADH", "correct": false},
+      {"label": "E", "text": "14 NADH", "correct": false}
+    ],
+    "explanation": "Glikolisis (2 NADH) + Dekarboksilasi Oksidatif (2 NADH) + Siklus Krebs (6 NADH) = Total 10 NADH."
+  },
+  {
+    "id": 14,
+    "question": "Seorang peneliti menemukan bahwa suatu zat menyebabkan penurunan produksi ATP, tetapi jumlah NADH dan FADH₂ yang dihasilkan dari glikolisis dan siklus Krebs relatif normal.
+
+Berdasarkan informasi tersebut, lokasi gangguan yang paling mungkin adalah ....",
+    "options": [
+      {"label": "A", "text": "Glikolisis", "correct": false},
+      {"label": "B", "text": "Dekarboksilasi oksidatif", "correct": false},
+      {"label": "C", "text": "Siklus Krebs", "correct": false},
+      {"label": "D", "text": "Rantai transpor elektron/fosforilasi oksidatif", "correct": true},
+      {"label": "E", "text": "Pembentukan piruvat", "correct": false}
+    ],
+    "explanation": "Jika NADH dan FADH₂ masih terbentuk normal tetapi ATP turun, kemungkinan gangguan terjadi setelah pembentukan NADH/FADH₂, yaitu pada rantai transpor elektron atau fosforilasi oksidatif."
+  },
+  {
+    "id": 15,
+    "question": "Dalam suatu eksperimen, dua senyawa diberikan pada sel yang melakukan respirasi aerob.
+- Senyawa P menyebabkan piruvat menumpuk dan asetil-KoA menurun.
+- Senyawa Q menyebabkan suksinat menumpuk dan fumarat menurun.
+
+Kesimpulan yang paling tepat adalah ....",
+    "options": [
+      {"label": "A", "text": "P menghambat glikolisis, sedangkan Q menghambat piruvat dehidrogenase", "correct": false},
+      {"label": "B", "text": "P menghambat piruvat dehidrogenase, sedangkan Q menghambat suksinat dehidrogenase", "correct": true},
+      {"label": "C", "text": "P menghambat siklus Krebs, sedangkan Q menghambat glikolisis", "correct": false},
+      {"label": "D", "text": "P menghambat suksinat dehidrogenase, sedangkan Q menghambat piruvat dehidrogenase", "correct": false},
+      {"label": "E", "text": "P dan Q sama-sama menghambat glikolisis", "correct": false}
+    ],
+    "explanation": "Senyawa P: piruvat ↑ dan asetil-KoA ↓ → gangguan piruvat dehidrogenase.
+Senyawa Q: suksinat ↑ dan fumarat ↓ → gangguan suksinat dehidrogenase."
+  }
+];
+
+let answeredCount = 0;
+let correctCount = 0;
+
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    quizData.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-${index}`;
+
+        let optionsHTML = '';
+        q.options.forEach((opt, optIndex) => {
+            optionsHTML += `
+                <button class="option-btn" onclick="checkAnswer(${index}, ${optIndex})">
+                    <strong>${opt.label}.</strong> <span>${opt.text}</span>
+                </button>
+            `;
+        });
+
+        card.innerHTML = `
+            <div class="question-number">Soal ${q.id}</div>
+            <div class="question-text">${q.question}</div>
+            <div class="options-list" id="options-${index}">
+                ${optionsHTML}
+            </div>
+            <div class="explanation" id="exp-${index}">
+                <h4>Pembahasan:</h4>
+                <p>${q.explanation}</p>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function checkAnswer(qIndex, optIndex) {
+    const optionsContainer = document.getElementById(`options-${qIndex}`);
+    const buttons = optionsContainer.getElementsByTagName('button');
+    const selectedOption = quizData[qIndex].options[optIndex];
+    const explanationDiv = document.getElementById(`exp-${qIndex}`);
+
+    // Disable all buttons for this question
+    for (let btn of buttons) {
+        btn.disabled = true;
+    }
+
+    // Highlight selected option & correct option
+    if (selectedOption.correct) {
+        buttons[optIndex].classList.add('correct');
+        correctCount++;
+    } else {
+        buttons[optIndex].classList.add('incorrect');
+        // Find and highlight correct answer
+        quizData[qIndex].options.forEach((opt, idx) => {
+            if (opt.correct) {
+                buttons[idx].classList.add('correct');
+            }
+        });
+    }
+
+    // Show explanation
+    explanationDiv.classList.add('visible');
+
+    // Update Score Board
+    answeredCount++;
+    document.getElementById('answered-count').innerText = answeredCount;
+    document.getElementById('current-score').innerText = Math.round((correctCount / quizData.length) * 100);
+
+    // Check if finished
+    if (answeredCount === quizData.length) {
+        showResults();
+    }
+}
+
+function showResults() {
+    const finalScore = Math.round((correctCount / quizData.length) * 100);
+    document.getElementById('final-score').innerText = finalScore;
+    const resultCard = document.getElementById('result-card');
+    const feedback = document.getElementById('feedback-text');
+
+    if (finalScore >= 80) {
+        feedback.innerText = "Luar biasa! Pemahaman Anda tentang Respirasi Seluler sangat baik.";
+    } else if (finalScore >= 60) {
+        feedback.innerText = "Bagus! Anda sudah cukup memahami materi ini, tingkatkan lagi latihannya.";
+    } else {
+        feedback.innerText = "Tetap semangat! Pelajari kembali pembahasan di atas untuk memperdalam pemahaman.";
+    }
+
+    resultCard.classList.add('visible');
+    resultCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartQuiz() {
+    answeredCount = 0;
+    correctCount = 0;
+    document.getElementById('answered-count').innerText = '0';
+    document.getElementById('current-score').innerText = '0';
+    document.getElementById('result-card').classList.remove('visible');
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initial render
+renderQuiz();
+</script>
+
+</body>
+</html>
+kuis_respirasi_seluler.html
+Menampilkan kuis_respirasi_seluler.html.
